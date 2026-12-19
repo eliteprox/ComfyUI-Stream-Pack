@@ -69,7 +69,10 @@ class Capability:
                     raise ValueError(
                         "Required node is not installed: " + node["class_type"]
                     )
-                declared = cls.INPUT_TYPES()
+                describe = getattr(cls, "INPUT_TYPES", None)
+                if not callable(describe):
+                    raise ValueError("Node cannot describe its inputs: " + node["class_type"])
+                declared = describe()
                 allowed = {
                     **declared.get("required", {}),
                     **declared.get("optional", {}),

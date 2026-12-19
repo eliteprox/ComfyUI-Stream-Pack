@@ -57,3 +57,10 @@ def test_discovery_does_not_import_gpu_libraries():
         ],
         check=True,
     )
+
+
+def test_workflow_rejects_node_without_input_contract():
+    capability = load_catalog()["flux-image"]
+    classes = {node["class_type"]: object for node in capability.document["workflow"].values()}
+    with pytest.raises(ValueError, match="cannot describe its inputs"):
+        capability.validate_workflow(classes)
