@@ -74,6 +74,21 @@ MODELS = [
         ["input", "reference_audio", "reference_text"],
     ),
     (
+        "qwen-customvoice",
+        "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+        "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+        "apache-2.0",
+        "audio_speech",
+        "Speak text aloud in a built-in voice, with optional style instructions",
+        {
+            "input": {"type": "string", "minLength": 1, "maxLength": 4000, "pattern": "\\S"},
+            "voice": {"type": "string", "minLength": 1, "default": "serena"},
+            "language": {"type": "string", "default": "Auto"},
+            "instruct": {"type": "string", "default": ""},
+        },
+        ["input"],
+    ),
+    (
         "birefnet",
         "ZhengPeng7/BiRefNet",
         "e2bf8e4460fc8fa32bba5ea4d94b3233d367b0e4",
@@ -184,7 +199,7 @@ def main():
             "dependency_group": "chat"
             if name == "qwen-chat"
             else "language"
-            if name in {"qwen-speech", "whisper"}
+            if name in {"qwen-speech", "qwen-customvoice", "whisper"}
             else "media",
             "input_schema": {
                 "type": "object",
@@ -221,6 +236,9 @@ def main():
             },
         }
         document["wire_schema"] = wire_schema(operation, document["input_schema"])
+        if name == "qwen-customvoice":
+            # A built-in voice is always one of the model's own; no reference-audio branch.
+            document["wire_schema"].pop("anyOf", None)
         if name == "triposr":
             document["components"] = [
                 {

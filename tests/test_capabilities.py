@@ -13,7 +13,7 @@ from stream_pack.nodes import NODE_CLASS_MAPPINGS
 
 def test_catalog_matches_installed_nodes_and_pins():
     catalog = load_catalog()
-    assert len(catalog) == 9
+    assert len(catalog) == 10
     for capability in catalog.values():
         capability.validate_workflow()
         if capability.id != "ace-music":
