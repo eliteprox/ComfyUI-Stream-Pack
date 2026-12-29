@@ -13,6 +13,25 @@ from uuid import uuid4
 
 from .catalog import load_catalog
 
+# OpenAI Realtime voice names mapped onto Qwen3-TTS CustomVoice built-in speakers, so a
+# client that speaks the OpenAI names gets a voice. A built-in speaker name (Vivian,
+# Serena, Uncle_Fu, Dylan, Eric, Ryan, Aiden, Ono_Anna, Sohee) passes through unchanged.
+OPENAI_VOICES = {
+    "alloy": "serena",
+    "ash": "uncle_fu",
+    "ballad": "uncle_fu",
+    "cedar": "dylan",
+    "coral": "serena",
+    "echo": "ryan",
+    "fable": "eric",
+    "marin": "serena",
+    "nova": "sohee",
+    "onyx": "uncle_fu",
+    "sage": "aiden",
+    "shimmer": "vivian",
+    "verse": "dylan",
+}
+
 
 def input_path(value: str) -> Path:
     root = Path(os.environ["STREAM_PACK_INPUT_DIR"]).resolve()
@@ -101,7 +120,7 @@ def load_model(capability: str):
             torch_dtype=torch.float16,
             model_kwargs={"local_files_only": True},
         )
-    if capability == "qwen-speech":
+    if capability in {"qwen-speech", "qwen-customvoice"}:
         from qwen_tts import Qwen3TTSModel
 
         return Qwen3TTSModel.from_pretrained(
@@ -214,6 +233,22 @@ def execute(capability: str, inputs: dict) -> dict:
                 language=inputs.get("language", "Auto"),
                 ref_audio=str(input_path(inputs["reference_audio"])),
                 ref_text=inputs["reference_text"],
+            )
+            path = output_path(".wav")
+            soundfile.write(path, waveforms[0], rate)
+            return artifact(path, "audio/wav")
+        if capability == "qwen-customvoice":
+            import soundfile
+
+            # A built-in voice answers to its own name; the OpenAI voice names map onto
+            # them the same way the realtime agent's engine does, so one client works.
+            voice = inputs.get("voice", "serena")
+            speaker = OPENAI_VOICES.get(voice, voice)
+            waveforms, rate = model.generate_custom_voice(
+                text=inputs["input"],
+                speaker=speaker,
+                language=inputs.get("language", "Auto"),
+                instruct=inputs.get("instruct") or None,
             )
             path = output_path(".wav")
             soundfile.write(path, waveforms[0], rate)

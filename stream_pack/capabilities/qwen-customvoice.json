@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": "qwen-customvoice",
+  "description": "Speak text aloud in a built-in voice, with optional style instructions",
+  "model": {
+    "source": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+    "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+    "license": "apache-2.0"
+  },
+  "operation": "audio_speech",
+  "modes": [
+    "job",
+    "sync"
+  ],
+  "admission": "candidate",
+  "dependency_group": "language",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "pattern": "\\S"
+      },
+      "voice": {
+        "type": "string",
+        "minLength": 1,
+        "default": "serena"
+      },
+      "language": {
+        "type": "string",
+        "default": "Auto"
+      },
+      "instruct": {
+        "type": "string",
+        "default": ""
+      }
+    },
+    "required": [
+      "input"
+    ],
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "artifacts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "media_type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "media_type"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "usage": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "artifacts"
+    ],
+    "additionalProperties": false
+  },
+  "bindings": {
+    "input": {
+      "node": "1",
+      "input": "input"
+    },
+    "voice": {
+      "node": "1",
+      "input": "voice"
+    },
+    "language": {
+      "node": "1",
+      "input": "language"
+    },
+    "instruct": {
+      "node": "1",
+      "input": "instruct"
+    }
+  },
+  "output_binding": {
+    "node": "2",
+    "key": "service_result"
+  },
+  "workflow": {
+    "1": {
+      "class_type": "StreamPackQwenCustomvoice",
+      "inputs": {
+        "input": "",
+        "voice": "serena",
+        "language": "Auto",
+        "instruct": ""
+      }
+    },
+    "2": {
+      "class_type": "StreamPackOutput",
+      "inputs": {
+        "value": [
+          "1",
+          0
+        ]
+      }
+    }
+  },
+  "wire_schema": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "pattern": "\\S"
+      },
+      "voice": {
+        "type": "string",
+        "minLength": 1
+      },
+      "language": {
+        "type": "string",
+        "default": "Auto"
+      },
+      "instruct": {
+        "type": "string",
+        "default": ""
+      },
+      "response_format": {
+        "type": "string",
+        "const": "wav"
+      }
+    },
+    "required": [
+      "input"
+    ],
+    "additionalProperties": false
+  }
+}
